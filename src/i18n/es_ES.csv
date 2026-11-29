@@ -1,0 +1,8 @@
+"Add Form", "Añadir formulario"
+"Form Storage", "Almacenamiento de formularios"
+"Forms", "Formularios"
+"Layout Handle", "Handle de layout"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Una fila por formulario. Selector: el selector CSS del formulario, por ejemplo #contact-form. Nombre de almacenamiento: opcional, los formularios con el mismo nombre comparten sus datos; por defecto el nombre o el ID del formulario. Handle de layout: opcional, el formulario solo se observa en páginas con este handle, por ejemplo contact_index_index. Los campos de contraseña nunca se guardan."
+"Selector", "Selector"
+"Settings", "Ajustes"
+"Storage Name", "Nombre de almacenamiento"

@@ -1,0 +1,8 @@
+"Add Form", "Legg til skjema"
+"Form Storage", "Skjemalagring"
+"Forms", "Skjemaer"
+"Layout Handle", "Layout-handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Én rad per skjema. Selektor: CSS-selektoren til skjemaet, for eksempel #contact-form. Lagringsnavn: valgfritt, skjemaer med samme navn deler innholdet sitt; som standard navnet eller ID-en til skjemaet. Layout-handle: valgfritt, skjemaet overvåkes bare på sider med dette handle, for eksempel contact_index_index. Passordfelt lagres aldri."
+"Selector", "Selektor"
+"Settings", "Innstillinger"
+"Storage Name", "Lagringsnavn"

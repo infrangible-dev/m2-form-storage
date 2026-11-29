@@ -1,0 +1,8 @@
+"Add Form", "Lägg till formulär"
+"Form Storage", "Formulärlagring"
+"Forms", "Formulär"
+"Layout Handle", "Layout-handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "En rad per formulär. Selektor: formulärets CSS-selektor, till exempel #contact-form. Lagringsnamn: valfritt, formulär med samma namn delar sina inmatningar; som standard formulärets namn eller ID. Layout-handle: valfritt, formuläret bevakas bara på sidor med detta handle, till exempel contact_index_index. Lösenordsfält sparas aldrig."
+"Selector", "Selektor"
+"Settings", "Inställningar"
+"Storage Name", "Lagringsnamn"

@@ -1,0 +1,8 @@
+"Add Form", "Přidat formulář"
+"Form Storage", "Ukládání formulářů"
+"Forms", "Formuláře"
+"Layout Handle", "Layout handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Jeden řádek na formulář. Selektor: CSS selektor formuláře, například #contact-form. Název úložiště: volitelný, formuláře se stejným názvem sdílejí zadané údaje; výchozí je název nebo ID formuláře. Layout handle: volitelný, formulář je sledován jen na stránkách s tímto handle, například contact_index_index. Pole pro hesla se nikdy neukládají."
+"Selector", "Selektor"
+"Settings", "Nastavení"
+"Storage Name", "Název úložiště"

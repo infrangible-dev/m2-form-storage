@@ -1,0 +1,8 @@
+"Add Form", "Dodaj formularz"
+"Form Storage", "Zapisywanie formularzy"
+"Forms", "Formularze"
+"Layout Handle", "Uchwyt layoutu"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Jeden wiersz na formularz. Selektor: selektor CSS formularza, na przykład #contact-form. Nazwa zapisu: opcjonalna, formularze o tej samej nazwie dzielą wprowadzone dane; domyślnie nazwa lub ID formularza. Uchwyt layoutu: opcjonalny, formularz jest obserwowany tylko na stronach z tym uchwytem, na przykład contact_index_index. Pola haseł nigdy nie są zapisywane."
+"Selector", "Selektor"
+"Settings", "Ustawienia"
+"Storage Name", "Nazwa zapisu"

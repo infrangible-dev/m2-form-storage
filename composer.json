@@ -2,7 +2,7 @@
     "name": "infrangible/m2-form-storage",
     "description": "Remembers what visitors type into selected forms in their browser and fills it in again when they come back to the form.",
     "type": "magento2-module",
-    "version": "1.0.1",
+    "version": "2.0.0",
     "license": "MIT",
     "keywords": [
         "Magento",
@@ -13,7 +13,7 @@
         "restore form data",
         "remember form fields"
     ],
-    "homepage": "https://github.com/infrangible-dev/m2-form-storage",
+    "homepage": "https://www.infrangible.dev/modules/form-storage",
     "authors": [
         {
             "name": "Andreas Knollmann",
@@ -23,9 +23,14 @@
         }
     ],
     "require": {
-        "php": ">=7.1",
-        "magento/framework": "~101.0.0|~102.0.0|~103.0.0",
-        "infrangible/m2-foundation": "~2.2.0"
+        "php": ">=8.1",
+        "infrangible/m2-foundation": "~3.0.2",
+        "magento/framework": "~103.0.6",
+        "magento/module-config": "~101.2.6",
+        "magento/module-store": "~101.1.6"
+    },
+    "require-dev": {
+        "infrangible/phpstan-magento": "~1.2.0"
     },
     "autoload": {
         "files": [

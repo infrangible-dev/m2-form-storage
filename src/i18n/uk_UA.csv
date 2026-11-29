@@ -1,0 +1,8 @@
+"Add Form", "Додати форму"
+"Form Storage", "Збереження форм"
+"Forms", "Форми"
+"Layout Handle", "Layout handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Один рядок на форму. Селектор: CSS-селектор форми, наприклад #contact-form. Назва сховища: необов’язкова, форми з однаковою назвою спільно використовують введені дані; за замовчуванням назва або ID форми. Layout handle: необов’язковий, форма відстежується лише на сторінках із цим handle, наприклад contact_index_index. Поля паролів ніколи не зберігаються."
+"Selector", "Селектор"
+"Settings", "Налаштування"
+"Storage Name", "Назва сховища"

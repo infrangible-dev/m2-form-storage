@@ -1,0 +1,8 @@
+"Add Form", "Tilføj formular"
+"Form Storage", "Formularlagring"
+"Forms", "Formularer"
+"Layout Handle", "Layout-handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Én række pr. formular. Selektor: formularens CSS-selektor, for eksempel #contact-form. Lagernavn: valgfrit, formularer med samme navn deler deres indtastninger; som standard formularens navn eller ID. Layout-handle: valgfrit, formularen overvåges kun på sider med dette handle, for eksempel contact_index_index. Adgangskodefelter gemmes aldrig."
+"Selector", "Selektor"
+"Settings", "Indstillinger"
+"Storage Name", "Lagernavn"

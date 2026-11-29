@@ -2,88 +2,144 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\FormStorage\Block;
-
-use FeWeDev\Base\Variables;
-use Infrangible\Core\Helper\Stores;
-use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\Serialize\Serializer\Json;
-use Magento\Framework\View\Element\Template;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2026 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\FormStorage\Block;
+
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Serialize\Serializer\Json;
+use Magento\Framework\Serialize\Serializer\JsonHexTag;
+use Magento\Framework\View\Element\Template;
+use Magento\Store\Model\ScopeInterface;
+
+/**
+ * Initializes the form storage script for the forms configured for the current page.
  */
 class Forms extends Template
 {
-    /** @var Stores */
-    protected $storeHelper;
+    /** Configuration path of the configured forms */
+    public const CONFIG_PATH_FORMS = 'infrangible_formstorage/settings/forms';
 
-    /** @var Variables */
-    protected $variables;
-
-    /** @var Json */
-    protected $serializer;
-
+    /**
+     * @param Template\Context $context
+     * @param Json             $json
+     * @param JsonHexTag       $jsonHexTag
+     * @param array            $data
+     *
+     * @phpstan-param array<string, mixed> $data
+     */
     public function __construct(
         Template\Context $context,
-        Stores $storeHelper,
-        Variables $variables,
-        Json $serializer,
+        private readonly Json $json,
+        private readonly JsonHexTag $jsonHexTag,
         array $data = []
     ) {
         parent::__construct(
             $context,
             $data
         );
-
-        $this->storeHelper = $storeHelper;
-        $this->variables = $variables;
-        $this->serializer = $serializer;
     }
 
-    public function getFormData(): array
+    /**
+     * Returns the widget options of the forms configured for the current page, with the selector of the form as key.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function getForms(): array
     {
-        $formsConfig = $this->storeHelper->getStoreConfig('infrangible_formstorage/settings/forms');
+        $formsConfig = $this->_scopeConfig->getValue(
+            self::CONFIG_PATH_FORMS,
+            ScopeInterface::SCOPE_STORE
+        );
 
-        if ($this->variables->isEmpty($formsConfig)) {
+        if (!is_string($formsConfig) || trim($formsConfig) === '') {
+            return [];
+        }
+
+        try {
+            $rows = $this->json->unserialize($formsConfig);
+        } catch (\InvalidArgumentException) {
+            return [];
+        }
+
+        if (!is_array($rows)) {
             return [];
         }
 
         try {
             $handles = $this->getLayout()->getUpdate()->getHandles();
-        } catch (LocalizedException $exception) {
+        } catch (LocalizedException) {
             $handles = [];
         }
 
-        $forms = $this->serializer->unserialize($formsConfig);
+        $forms = [];
 
-        $formData = [];
-
-        foreach ($forms as $form) {
-            $selector = $form['selector'];
-            $storageName = $form['storage_name'];
-            $layoutHandle = $form['layout_handle'];
-
-            if (!$this->variables->isEmpty($layoutHandle)) {
-                $skip = true;
-
-                foreach ($handles as $handle) {
-                    if ($handle === $layoutHandle) {
-                        $skip = false;
-                    }
-                }
-
-                if ($skip) {
-                    continue;
-                }
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
             }
 
-            $formData[$selector] = $this->variables->isEmpty($storageName) ? '{}' :
-                $this->serializer->serialize(['storageName' => $storageName]);
+            $selector = $this->getRowValue($row, 'selector');
+
+            if ($selector === '') {
+                continue;
+            }
+
+            $layoutHandle = $this->getRowValue($row, 'layout_handle');
+
+            if ($layoutHandle !== '' && !in_array($layoutHandle, $handles, true)) {
+                continue;
+            }
+
+            $options = [];
+
+            $storageName = $this->getRowValue($row, 'storage_name');
+
+            if ($storageName !== '') {
+                $options['storageName'] = $storageName;
+            }
+
+            $forms[$selector] = $options;
         }
 
-        return $formData;
+        return $forms;
+    }
+
+    /**
+     * Returns the x-magento-init script content for the forms of the current page, or an empty string without forms.
+     *
+     * The options are passed as object, so that forms without options get {} instead of [].
+     *
+     * @return string
+     */
+    public function getInitScript(): string
+    {
+        $init = array_map(
+            static fn(array $options): array => ['formStorage' => (object)$options],
+            $this->getForms()
+        );
+
+        return $init === [] ? '' : $this->jsonHexTag->serialize($init);
+    }
+
+    /**
+     * Returns the trimmed text of a column of a configured row, or an empty string if it is missing.
+     *
+     * @param array  $row
+     * @param string $column
+     *
+     * @phpstan-param array<int|string, mixed> $row
+     *
+     * @return string
+     */
+    private function getRowValue(array $row, string $column): string
+    {
+        $value = $row[$column] ?? '';
+
+        return is_string($value) ? trim($value) : '';
     }
 }

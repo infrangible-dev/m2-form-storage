@@ -1,0 +1,8 @@
+"Add Form", "Formulier toevoegen"
+"Form Storage", "Formulieropslag"
+"Forms", "Formulieren"
+"Layout Handle", "Layout-handle"
+"One row per form. Selector: the CSS selector of the form, for example #contact-form. Storage Name: optional, forms with the same name share their entries; by default the name or ID of the form. Layout Handle: optional, the form is only watched on pages with this handle, for example contact_index_index. Password fields are never stored.", "Eén rij per formulier. Selector: de CSS-selector van het formulier, bijvoorbeeld #contact-form. Opslagnaam: optioneel, formulieren met dezelfde naam delen hun invoer; standaard de naam of ID van het formulier. Layout-handle: optioneel, het formulier wordt alleen gevolgd op pagina's met deze handle, bijvoorbeeld contact_index_index. Wachtwoordvelden worden nooit opgeslagen."
+"Selector", "Selector"
+"Settings", "Instellingen"
+"Storage Name", "Opslagnaam"

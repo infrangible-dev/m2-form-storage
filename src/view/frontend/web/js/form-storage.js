@@ -1,20 +1,18 @@
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2026 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
-/* global define */
-
 define([
     'jquery',
-    'domReady',
-    'jquery/jquery-storageapi',
-], function ($, domReady) {
+    'jquery-ui-modules/widget'
+], function ($) {
     'use strict';
 
     const globalOptions = {
         storageName: null,
+        storageKey: 'formData',
         textFields: [
             'input[type=color]',
             'input[type=date]',
@@ -22,7 +20,6 @@ define([
             'input[type=email]',
             'input[type=month]',
             'input[type=number]',
-            'input[type=password]',
             'input[type=range]',
             'input[type=search]',
             'input[type=tel]',
@@ -30,190 +27,252 @@ define([
             'input[type=text]',
             'input[type=url]',
             'input[type=week]',
-        ],
-        textareaFields: [
-            'textarea',
+            'textarea'
         ],
         checkboxFields: [
-            'input[type=checkbox]',
+            'input[type=checkbox]'
         ],
         radioFields: [
-            'input[type=radio]',
+            'input[type=radio]'
         ],
         selectFields: [
-            'select',
+            'select'
         ],
+        excludedFields: [
+            'input[type=password]'
+        ]
     };
 
-    $.widget('infrangible.formStorage', {
+    // $.widget() returns the constructor, which is $.infrangible.formStorage
+    return $.widget('infrangible.formStorage', {
         options: globalOptions,
 
-        _create: function createStorageFormData() {
+        _create: function () {
             const self = this;
 
-            if (self.options.storageName === null) {
-                if (self.element.attr('name')) {
-                    self.options.storageName = self.element.attr('name');
-                } else if (self.element.attr('id')) {
-                    self.options.storageName = self.element.attr('id');
-                }
+            if (!self.options.storageName) {
+                self.options.storageName = self.element.attr('name') || self.element.attr('id') || null;
             }
 
-            const observer = new MutationObserver(function (nodes) {
-                $.each(nodes, function (index, node) {
-                    if (node.addedNodes.length > 0) {
-                        $.each(node.addedNodes, function (index, addedNode) {
-                            self.restoreField($(addedNode));
-                            self.bindField($(addedNode));
+            if (!self.options.storageName) {
+                console.warn('Form storage needs a storage name, a form name or a form id');
+
+                return;
+            }
+
+            self.removeExcludedData();
+            self.restore(self.element);
+
+            self._on({
+                input: function (event) {
+                    self.saveField($(event.target));
+                },
+                change: function (event) {
+                    self.saveField($(event.target));
+                }
+            });
+
+            if (typeof MutationObserver !== 'undefined') {
+                self.observer = new MutationObserver(function (mutations) {
+                    $.each(mutations, function (index, mutation) {
+                        $.each(mutation.addedNodes, function (nodeIndex, node) {
+                            if (node.nodeType === Node.ELEMENT_NODE) {
+                                self.restore($(node));
+                            }
                         });
-                    }
-                });
-            });
-
-            observer.observe(self.element[0], {
-                childList: true,
-                subtree: true,
-            });
-        },
-
-        _init: function initStorageFormData() {
-            const self = this;
-
-            domReady(function() {
-                self.restoreForm();
-
-                $.each(self.options.textFields, function(index, selector) {
-                    self.element.find(selector).each(function() {
-                        self.bindFieldText($(this));
                     });
                 });
 
-                $.each(self.options.textareaFields, function(index, selector) {
-                    self.element.find(selector).each(function() {
-                        self.bindFieldTextarea($(this));
-                    });
+                self.observer.observe(self.element[0], {
+                    childList: true,
+                    subtree: true
                 });
-
-                $.each(self.options.checkboxFields, function(index, selector) {
-                    self.element.find(selector).each(function() {
-                        self.bindFieldCheckbox($(this));
-                    });
-                });
-
-                $.each(self.options.radioFields, function(index, selector) {
-                    self.element.find(selector).each(function() {
-                        self.bindFieldRadio($(this));
-                    });
-                });
-
-                $.each(self.options.selectFields, function(index, selector) {
-                    self.element.find(selector).each(function() {
-                        self.bindFieldSelect($(this));
-                    });
-                });
-            });
+            }
         },
 
-        bindField: function(field) {
-            const self = this;
-
-            $.each(self.options.textFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.bindFieldText(field);
-                }
-            });
-
-            $.each(self.options.textareaFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.bindFieldTextarea(field);
-                }
-            });
-
-            $.each(self.options.checkboxFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.bindFieldCheckbox(field);
-                }
-            });
-
-            $.each(self.options.radioFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.bindFieldRadio(field);
-                }
-            });
-
-            $.each(self.options.selectFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.bindFieldSelect(field);
-                }
-            });
+        _destroy: function () {
+            if (this.observer) {
+                this.observer.disconnect();
+            }
         },
 
-        bindFieldText: function(field) {
-            const self = this;
-
-            field.on('input', function() {
-                const fieldValue = $(this).val();
-
-                self.saveFieldData($(this), fieldValue);
-            });
-        },
-
-        bindFieldTextarea: function(field) {
-            this.bindFieldText(field);
-        },
-
-        bindFieldCheckbox: function(field) {
-            const self = this;
-
-            field.on('click', function() {
-                const fieldValue = $(this).is(':checked') ? 1 : 0;
-
-                self.saveFieldData($(this), fieldValue);
-            });
-        },
-
-        bindFieldRadio: function(field) {
-            const self = this;
-
-            field.on('click', function() {
-                if ($(this).is(':checked')) {
-                    const fieldValue = $(this).val();
-
-                    self.saveFieldData($(this), fieldValue);
-                }
-            });
-        },
-
-        bindFieldSelect: function(field) {
-            const self = this;
-
-            field.on('change', function() {
-                const fieldValue = $(this).val();
-
-                self.saveFieldData($(this), fieldValue);
-            });
-        },
-
-        getStorageData: function() {
-            const rawStorageData = window.localStorage.getItem('formData');
-            return rawStorageData ? JSON.parse(rawStorageData) : {};
-        },
-
-        saveStorageData: function(storageData) {
-            window.localStorage.setItem('formData', JSON.stringify(storageData));
-        },
-
-        getFormData: function() {
-            const storageData = this.getStorageData();
-
-            if (! storageData.hasOwnProperty(this.options.storageName)) {
-                storageData[this.options.storageName] = {};
+        /**
+         * Returns the type of the field for storing, or null if it is not stored. Fields without name are not stored
+         * either, the callers check the name.
+         *
+         * @param {jQuery} field
+         * @returns {string|null}
+         */
+        getFieldType: function (field) {
+            if (field.is(this.options.excludedFields.join(','))) {
+                return null;
             }
 
-            return storageData[this.options.storageName];
+            if (field.is(this.options.textFields.join(','))) {
+                return 'text';
+            }
+
+            if (field.is(this.options.checkboxFields.join(','))) {
+                return 'checkbox';
+            }
+
+            if (field.is(this.options.radioFields.join(','))) {
+                return 'radio';
+            }
+
+            if (field.is(this.options.selectFields.join(','))) {
+                return 'select';
+            }
+
+            return null;
         },
 
-        saveFormData: function(formData) {
+        /**
+         * Returns the stored fields within the container, including the container itself.
+         *
+         * @param {jQuery} container
+         * @returns {jQuery}
+         */
+        findFields: function (container) {
+            return container.find('input, textarea, select').addBack('input, textarea, select');
+        },
+
+        /**
+         * Checkboxes whose name ends with [] form a group whose checked values are stored as a list.
+         *
+         * @param {string} fieldName
+         * @returns {boolean}
+         */
+        isCheckboxGroup: function (fieldName) {
+            return /\[]$/.test(fieldName);
+        },
+
+        saveField: function (field) {
+            const fieldName = field.attr('name'),
+                fieldType = fieldName ? this.getFieldType(field) : null;
+
+            if (fieldType === null || this.restoring) {
+                return;
+            }
+
+            if (fieldType === 'checkbox') {
+                if (this.isCheckboxGroup(fieldName)) {
+                    this.saveFieldData(fieldName, this.element.find('input[type=checkbox]').filter(function () {
+                        return $(this).attr('name') === fieldName && $(this).is(':checked');
+                    }).map(function () {
+                        return $(this).val();
+                    }).get());
+                } else {
+                    this.saveFieldData(fieldName, field.is(':checked') ? 1 : 0);
+                }
+            } else if (fieldType === 'radio') {
+                if (field.is(':checked')) {
+                    this.saveFieldData(fieldName, field.val());
+                }
+            } else {
+                this.saveFieldData(fieldName, field.val());
+            }
+        },
+
+        /**
+         * Restores the stored values of the fields within the container. The change events of the restored fields
+         * are not stored again, so that restoring one checkbox of a group keeps the stored values of the others.
+         *
+         * @param {jQuery} container
+         */
+        restore: function (container) {
+            const self = this;
+
+            self.restoring = true;
+
+            try {
+                self.findFields(container).each(function () {
+                    self.restoreField($(this));
+                });
+            } finally {
+                self.restoring = false;
+            }
+        },
+
+        restoreField: function (field) {
+            const fieldName = field.attr('name'),
+                fieldType = fieldName ? this.getFieldType(field) : null,
+                fieldValue = fieldType === null ? null : this.getFieldData(fieldName);
+            let checked;
+
+            if (fieldValue === null) {
+                return;
+            }
+
+            if (fieldType === 'checkbox') {
+                checked = Array.isArray(fieldValue) ? fieldValue.indexOf(field.val()) !== -1 : fieldValue === 1;
+
+                if (field.prop('checked') !== checked) {
+                    field.prop('checked', checked).trigger('change');
+                }
+            } else if (fieldType === 'radio') {
+                if (String(fieldValue) === field.val() && !field.prop('checked')) {
+                    field.prop('checked', true).trigger('change');
+                }
+            } else {
+                field.val(fieldValue).trigger('input').trigger('change');
+            }
+        },
+
+        /**
+         * Removes stored values of excluded fields, for example passwords stored by version 1.
+         */
+        removeExcludedData: function () {
+            const self = this,
+                formData = self.getFormData();
+            let changed = false;
+
+            self.element.find(self.options.excludedFields.join(',')).each(function () {
+                const fieldName = $(this).attr('name');
+
+                if (fieldName && Object.prototype.hasOwnProperty.call(formData, fieldName)) {
+                    delete formData[fieldName];
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                self.saveFormData(formData);
+            }
+        },
+
+        getStorageData: function () {
+            let storageData = null;
+
+            try {
+                storageData = JSON.parse(window.localStorage.getItem(this.options.storageKey) || '{}');
+            } catch (exception) {
+                // the broken data is replaced when the next entry is stored
+                if (!this.readFailed) {
+                    console.warn('Could not read the stored form data: ' + exception);
+                    this.readFailed = true;
+                }
+            }
+
+            return storageData !== null && typeof storageData === 'object' ? storageData : {};
+        },
+
+        saveStorageData: function (storageData) {
+            try {
+                window.localStorage.setItem(this.options.storageKey, JSON.stringify(storageData));
+            } catch (exception) {
+                console.warn('Could not store the form data: ' + exception);
+            }
+        },
+
+        getFormData: function () {
+            const storageData = this.getStorageData(),
+                formData = storageData[this.options.storageName];
+
+            return formData !== null && typeof formData === 'object' ? formData : {};
+        },
+
+        saveFormData: function (formData) {
             const storageData = this.getStorageData();
 
             storageData[this.options.storageName] = formData;
@@ -221,144 +280,18 @@ define([
             this.saveStorageData(storageData);
         },
 
-        getFieldData: function(fieldName) {
+        getFieldData: function (fieldName) {
             const formData = this.getFormData();
 
-            return formData.hasOwnProperty(fieldName) ? formData[fieldName] : null;
+            return Object.prototype.hasOwnProperty.call(formData, fieldName) ? formData[fieldName] : null;
         },
 
-        saveFieldData: function(field, fieldValue) {
+        saveFieldData: function (fieldName, fieldValue) {
             const formData = this.getFormData();
-
-            const fieldName = field.attr('name');
 
             formData[fieldName] = fieldValue;
 
             this.saveFormData(formData);
-        },
-
-        restoreForm: function() {
-            const self = this;
-
-            $.each(self.options.textFields, function(index, selector) {
-                self.element.find(selector).each(function() {
-                    self.restoreFieldText($(this));
-                });
-            });
-
-            $.each(self.options.textareaFields, function(index, selector) {
-                self.element.find(selector).each(function() {
-                    self.restoreFieldTextarea($(this));
-                });
-            });
-
-            $.each(self.options.checkboxFields, function(index, selector) {
-                self.element.find(selector).each(function() {
-                    self.restoreFieldCheckbox($(this));
-                });
-            });
-
-            $.each(self.options.radioFields, function(index, selector) {
-                self.element.find(selector).each(function() {
-                    self.restoreFieldRadio($(this));
-                });
-            });
-
-            $.each(self.options.selectFields, function(index, selector) {
-                self.element.find(selector).each(function() {
-                    self.restoreFieldSelect($(this));
-                });
-            });
-        },
-
-        restoreField: function(field) {
-            const self = this;
-
-            $.each(self.options.textFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.restoreFieldText(field);
-                }
-            });
-
-            $.each(self.options.textareaFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.restoreFieldTextarea(field);
-                }
-            });
-
-            $.each(self.options.checkboxFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.restoreFieldCheckbox(field);
-                }
-            });
-
-            $.each(self.options.radioFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.restoreFieldRadio(field);
-                }
-            });
-
-            $.each(self.options.selectFields, function(index, selector) {
-                if (field.is(selector)) {
-                    self.restoreFieldSelect(field);
-                }
-            });
-        },
-
-        restoreFieldText: function(field) {
-            const fieldName = field.attr('name');
-
-            const fieldValue = this.getFieldData(fieldName);
-
-            if (fieldValue !== null) {
-                field.val(fieldValue);
-                field.trigger('input');
-                field.trigger('change');
-            }
-        },
-
-        restoreFieldTextarea: function(field) {
-            this.restoreFieldText(field);
-        },
-
-        restoreFieldCheckbox: function(field) {
-            const fieldName = field.attr('name');
-
-            const fieldValue = this.getFieldData(fieldName);
-
-            if (fieldValue !== null) {
-                if (fieldValue === 1) {
-                    field.trigger('click');
-                    field.trigger('change');
-                }
-            }
-        },
-
-        restoreFieldRadio: function(field) {
-            const fieldName = field.attr('name');
-
-            const fieldValue = this.getFieldData(fieldName);
-
-            if (fieldValue !== null) {
-                if (fieldValue === field.attr('value')) {
-                    field.trigger('click');
-                    field.trigger('change');
-                }
-            }
-        },
-
-        restoreFieldSelect: function(field) {
-            const fieldName = field.attr('name');
-
-            const fieldValue = this.getFieldData(fieldName);
-
-            if (fieldValue !== null) {
-                field.val(fieldValue);
-                field.trigger('input');
-                field.trigger('change');
-            }
-        },
+        }
     });
-
-    return $.infrangible.formStorage;
 });
