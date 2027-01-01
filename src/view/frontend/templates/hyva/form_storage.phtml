@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\FormStorage\Block\Forms;
+use Magento\Framework\Escaper;
+
+/** @var Forms $block */
+/** @var Escaper $escaper */
+
+$forms = json_encode($block->getForms());
+?>
+<?php if ($block->getForms() !== []): ?>
+    <script src="<?= $escaper->escapeUrl($block->getViewFileUrl('Infrangible_FormStorage::js/hyva/form-storage.js')) ?>"
+            data-form-storage="<?= $escaper->escapeHtmlAttr($forms, false) ?>" defer></script>
+<?php endif; ?>

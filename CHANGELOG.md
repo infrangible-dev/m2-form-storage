@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+
+### Added
+
+- Hyvä themes: the entries of the configured forms are stored and restored by a script without jQuery.
+
 ## 2.0.0
 
 ### Breaking changes

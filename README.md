@@ -43,7 +43,10 @@ Luma-based themes. It can also be started for a form in a template without confi
 
 All entries are stored as JSON under the local storage key `formData`, one object per storage name.
 
-The Hyvä theme is not supported.
+## Hyvä
+
+Hyvä themes are supported without another module, for the forms of the configuration. The start in a template as shown
+above is for Luma only.
 
 ## Requirements
 
